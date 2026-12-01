@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { Prisma } = require('@prisma/client');
 const { ApplicationError } = require('../../../src/application/errors/ApplicationError');
 const { InvalidWorkshopError } = require('../../../src/domain/errors/InvalidWorkshopError');
 const {
@@ -63,6 +64,38 @@ describe('errorHandler', () => {
       error: { code: error.code, message: error.message, details: [] },
     });
   });
+
+  it.each([
+    ['P2002', 409, 'CONFLICT'],
+    ['P2003', 409, 'CONFLICT'],
+    ['P2014', 409, 'CONFLICT'],
+    ['P2025', 404, 'RESOURCE_NOT_FOUND'],
+  ])(
+    'maps authentic Prisma error %s without exposing persistence details',
+    (prismaCode, status, code) => {
+      const error = new Prisma.PrismaClientKnownRequestError(
+        'Prisma internal SQL synthetic-secret',
+        {
+          code: prismaCode,
+          clientVersion: 'test-version',
+          meta: { target: ['private@example.test'] },
+        }
+      );
+
+      const { response } = handle(error);
+
+      expect(response.status).toHaveBeenCalledWith(status);
+      expect(response.json).toHaveBeenCalledWith({
+        error: { code, message: expect.any(String), details: [] },
+      });
+      expect(JSON.stringify(response.json.mock.calls)).not.toContain('synthetic-secret');
+      expect(log).toHaveBeenCalledWith({
+        event: 'http_error',
+        status,
+        code: 'PERSISTENCE_ERROR',
+      });
+    }
+  );
 
   it('returns 400 for Zod errors without exposing raw issue messages, paths or values', () => {
     const error = z

@@ -1,4 +1,5 @@
 const { ZodError } = require('zod');
+const { Prisma } = require('@prisma/client');
 const { ApplicationError } = require('../../../application/errors/ApplicationError');
 const { DomainError } = require('../../../domain/errors/DomainError');
 
@@ -6,6 +7,13 @@ const APPLICATION_STATUS = Object.freeze({
   VALIDATION_ERROR: 400,
   RESOURCE_NOT_FOUND: 404,
   CONFLICT: 409,
+});
+
+const PRISMA_ERRORS = Object.freeze({
+  P2002: { status: 409, code: 'CONFLICT', message: 'A operação conflita com os dados existentes.' },
+  P2003: { status: 409, code: 'CONFLICT', message: 'O recurso possui vínculos ativos.' },
+  P2014: { status: 409, code: 'CONFLICT', message: 'O recurso possui vínculos ativos.' },
+  P2025: { status: 404, code: 'RESOURCE_NOT_FOUND', message: 'Recurso não encontrado.' },
 });
 
 function describeError(error) {
@@ -22,6 +30,13 @@ function describeError(error) {
 
   if (error instanceof ApplicationError && Object.hasOwn(APPLICATION_STATUS, error.code)) {
     return { status: APPLICATION_STATUS[error.code], code: error.code, message: error.message };
+  }
+
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    Object.hasOwn(PRISMA_ERRORS, error.code)
+  ) {
+    return { ...PRISMA_ERRORS[error.code], logCode: 'PERSISTENCE_ERROR' };
   }
 
   if (error instanceof ZodError) {
