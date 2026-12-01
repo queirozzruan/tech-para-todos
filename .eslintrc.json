@@ -12,5 +12,13 @@
   "rules": {
     "no-console": "off"
   },
+  "overrides": [
+    {
+      "files": ["public/**/*.js"],
+      "env": {
+        "browser": true
+      }
+    }
+  ],
   "ignorePatterns": ["coverage/", "node_modules/", "swagger.json"]
 }
