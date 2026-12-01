@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const path = require('node:path');
 
 const { apiRouter } = require('./interfaces/http/routes');
 const { notFoundHandler } = require('./interfaces/http/middlewares/notFoundHandler');
@@ -13,6 +14,7 @@ function createApp() {
   app.use(helmet());
   app.use(cors());
   app.use(express.json({ limit: '100kb' }));
+  app.use(express.static(path.resolve(__dirname, '../public')));
 
   app.use('/api/v1', apiRouter);
 
