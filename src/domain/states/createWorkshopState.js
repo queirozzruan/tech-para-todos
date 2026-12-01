@@ -15,13 +15,11 @@ function createWorkshopState(status) {
     [WorkshopStatus.CANCELED]: () => new CanceledWorkshopState(),
   };
 
-  const createState = states[status];
-
-  if (!createState) {
-    throw new InvalidWorkshopError(`Status de oficina inválido: ${status}.`);
+  if (typeof status !== 'string' || !Object.hasOwn(states, status)) {
+    throw new InvalidWorkshopError('Status de oficina inválido.');
   }
 
-  return createState();
+  return states[status]();
 }
 
 module.exports = { createWorkshopState };
