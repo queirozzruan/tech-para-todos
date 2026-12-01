@@ -140,4 +140,33 @@ describe('PrismaWorkshopRepository', () => {
     });
     expect(result).toBeInstanceOf(Workshop);
   });
+
+  it.each(Object.values(WorkshopStatus))(
+    'persists safe updates and rehydrates the original status %s',
+    async (status) => {
+      const workshop = makeWorkshop({ status });
+      const createdAt = workshop.createdAt;
+      const changedAt = new Date('2026-12-02T15:00:00Z');
+      workshop.update({ title: 'Oficina atualizada' }, changedAt);
+      prisma.workshop.update.mockImplementation(async ({ where, data }) => ({
+        ...data,
+        id: where.id,
+        createdAt,
+      }));
+
+      const restored = await repository.update(workshop);
+
+      expect(prisma.workshop.update).toHaveBeenCalledWith({
+        where: { id: workshop.id },
+        data: expect.objectContaining({
+          title: 'Oficina atualizada',
+          status,
+          updatedAt: changedAt,
+        }),
+      });
+      expect(restored).toBeInstanceOf(Workshop);
+      expect(restored.toJSON()).toEqual(workshop.toJSON());
+      expect(restored.createdAt).toEqual(createdAt);
+    }
+  );
 });

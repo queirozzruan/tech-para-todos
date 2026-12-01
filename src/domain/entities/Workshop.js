@@ -4,33 +4,52 @@ const { WorkshopStatus } = require('../enums/WorkshopStatus');
 const { InvalidWorkshopError } = require('../errors/InvalidWorkshopError');
 const { createWorkshopState } = require('../states/createWorkshopState');
 
+const EDITABLE_FIELDS = Object.freeze([
+  'title',
+  'description',
+  'topic',
+  'instructorName',
+  'location',
+  'capacity',
+  'registrationDeadline',
+  'startsAt',
+  'endsAt',
+]);
+
 class Workshop {
+  #properties;
+  #state;
+
   constructor(properties) {
     const normalized = Workshop.normalize(properties);
 
     Workshop.validate(normalized);
 
-    this.id = normalized.id;
-    this.title = normalized.title;
-    this.description = normalized.description;
-    this.topic = normalized.topic;
-    this.instructorName = normalized.instructorName;
-    this.location = normalized.location;
-    this.capacity = normalized.capacity;
-    this.registrationDeadline = normalized.registrationDeadline;
-    this.startsAt = normalized.startsAt;
-    this.endsAt = normalized.endsAt;
-    this.status = normalized.status;
-    this.createdAt = normalized.createdAt;
-    this.updatedAt = normalized.updatedAt;
-    this.state = createWorkshopState(this.status);
+    this.#state = createWorkshopState(normalized.status);
+    this.#properties = normalized;
+
+    // Keep property reads compatible with mappers without exposing mutable data.
+    for (const field of Object.keys(normalized)) {
+      Object.defineProperty(this, field, {
+        enumerable: true,
+        get: () => {
+          const value = this.#properties[field];
+          return value instanceof Date ? new Date(value) : value;
+        },
+      });
+    }
+    Object.freeze(this);
   }
 
   static normalize(properties = {}) {
-    const now = properties.createdAt ? new Date(properties.createdAt) : new Date();
+    Workshop.validatePropertyObject(properties);
+    const createdAt = Workshop.toDate(
+      properties.createdAt === undefined ? new Date() : properties.createdAt,
+      'Data de criação'
+    );
 
     return {
-      id: properties.id || randomUUID(),
+      id: properties.id === undefined ? randomUUID() : properties.id,
       title: typeof properties.title === 'string' ? properties.title.trim() : properties.title,
       description:
         typeof properties.description === 'string'
@@ -47,14 +66,45 @@ class Workshop {
       registrationDeadline: Workshop.toDate(properties.registrationDeadline, 'Prazo de inscrição'),
       startsAt: Workshop.toDate(properties.startsAt, 'Data inicial'),
       endsAt: Workshop.toDate(properties.endsAt, 'Data final'),
-      status: properties.status || WorkshopStatus.PLANNED,
-      createdAt: now,
-      updatedAt: properties.updatedAt ? new Date(properties.updatedAt) : now,
+      status: properties.status === undefined ? WorkshopStatus.PLANNED : properties.status,
+      createdAt,
+      updatedAt: Workshop.toDate(
+        properties.updatedAt === undefined ? createdAt : properties.updatedAt,
+        'Data de atualização'
+      ),
     };
   }
 
   static toDate(value, fieldName) {
-    const date = value instanceof Date ? new Date(value) : new Date(value);
+    // Text dates use ISO 8601 with timezone; Prisma supplies Date objects.
+    if (!(value instanceof Date)) {
+      const parts =
+        typeof value === 'string' &&
+        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(
+          value
+        );
+
+      if (!parts) {
+        throw new InvalidWorkshopError(`${fieldName} inválida.`);
+      }
+
+      const [, year, month, day, hour, minute, second] = parts.map(Number);
+      const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+      const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      if (
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > daysInMonth[month - 1] ||
+        hour > 23 ||
+        minute > 59 ||
+        second > 59
+      ) {
+        throw new InvalidWorkshopError(`${fieldName} inválida.`);
+      }
+    }
+
+    const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
       throw new InvalidWorkshopError(`${fieldName} inválida.`);
@@ -64,11 +114,14 @@ class Workshop {
   }
 
   static validate(properties) {
+    if (typeof properties.id !== 'string' || properties.id.trim().length === 0) {
+      throw new InvalidWorkshopError('Identificador de oficina inválido.');
+    }
     Workshop.validateText(properties.title, 'Título', 3, 100);
-    Workshop.validateText(properties.description, 'Descrição', 3, 1000);
-    Workshop.validateText(properties.topic, 'Tema', 2, 100);
-    Workshop.validateText(properties.instructorName, 'Nome do instrutor', 3, 100);
-    Workshop.validateText(properties.location, 'Local', 2, 150);
+    Workshop.validateText(properties.description, 'Descrição', 1, 1000);
+    Workshop.validateText(properties.topic, 'Tema', 1, 100);
+    Workshop.validateText(properties.instructorName, 'Nome do instrutor', 1, 100);
+    Workshop.validateText(properties.location, 'Local', 1, 150);
 
     if (!Number.isInteger(properties.capacity) || properties.capacity <= 0) {
       throw new InvalidWorkshopError('A capacidade deve ser um número inteiro maior que zero.');
@@ -93,19 +146,48 @@ class Workshop {
     }
   }
 
+  static validatePropertyObject(properties) {
+    if (
+      !properties ||
+      typeof properties !== 'object' ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(properties))
+    ) {
+      throw new InvalidWorkshopError('Os dados da oficina devem ser um objeto.');
+    }
+  }
+
+  update(changes, changedAt = new Date()) {
+    Workshop.validatePropertyObject(changes);
+    const fields = Reflect.ownKeys(changes);
+    if (fields.some((field) => !EDITABLE_FIELDS.includes(field))) {
+      throw new InvalidWorkshopError('A atualização contém campos não permitidos.');
+    }
+    if (fields.length === 0) return;
+
+    const normalized = Workshop.normalize({
+      ...this.#properties,
+      ...changes,
+      updatedAt: changedAt,
+    });
+    Workshop.validate(normalized);
+    // Commit only after all invariants have passed; failures preserve the entity.
+    this.#properties = normalized;
+  }
+
   changeStatus(nextStatus, changedAt = new Date()) {
-    this.state.assertCanTransitionTo(nextStatus);
-    this.state = createWorkshopState(nextStatus);
-    this.status = nextStatus;
-    this.updatedAt = new Date(changedAt);
+    const nextState = createWorkshopState(nextStatus);
+    this.#state.assertCanTransitionTo(nextStatus);
+    const updatedAt = Workshop.toDate(changedAt, 'Data de atualização');
+    this.#state = nextState;
+    this.#properties = { ...this.#properties, status: nextStatus, updatedAt };
   }
 
   canReceiveEnrollment(at = new Date()) {
-    return this.state.canReceiveEnrollment(this, new Date(at));
+    return this.#state.canReceiveEnrollment(this, Workshop.toDate(at, 'Data de consulta'));
   }
 
   canRecordAttendance() {
-    return this.state.canRecordAttendance();
+    return this.#state.canRecordAttendance();
   }
 
   toJSON() {
