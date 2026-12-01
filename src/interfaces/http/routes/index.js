@@ -1,7 +1,8 @@
 const { Router } = require('express');
 const { createWorkshopRouter } = require('./workshopRoutes');
+const { createParticipantRouter } = require('./participantRoutes');
 
-function createApiRouter({ workshopController }) {
+function createApiRouter({ workshopController, participantController }) {
   const apiRouter = Router();
 
   apiRouter.get('/health', (request, response) => {
@@ -12,6 +13,7 @@ function createApiRouter({ workshopController }) {
   });
 
   apiRouter.use('/workshops', createWorkshopRouter(workshopController));
+  apiRouter.use('/participants', createParticipantRouter(participantController));
 
   return apiRouter;
 }
