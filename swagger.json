@@ -1,0 +1,2341 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tech para Todos API",
+    "version": "1.0.0",
+    "description": "API RESTful para organizar oficinas gratuitas de tecnologia, participantes, inscrições, lista de espera e presença."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Ambiente local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sistema",
+      "description": "Saúde da aplicação"
+    },
+    {
+      "name": "Oficinas",
+      "description": "Gestão das oficinas comunitárias"
+    },
+    {
+      "name": "Participantes",
+      "description": "Gestão dos participantes"
+    },
+    {
+      "name": "Inscrições",
+      "description": "Inscrições, lista de espera e presença"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Verificar a saúde da API",
+        "responses": {
+          "200": {
+            "description": "API disponível.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops": {
+      "post": {
+        "tags": [
+          "Oficinas"
+        ],
+        "summary": "Criar uma oficina",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkshopInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Workshop"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4workshop01",
+                    "title": "Introdução à Programação Web",
+                    "description": "Oficina gratuita para a comunidade aprender os fundamentos da web.",
+                    "topic": "Programação Web",
+                    "instructorName": "Ruan Queiroz",
+                    "location": "Laboratório de Informática",
+                    "capacity": 20,
+                    "registrationDeadline": "2026-12-02T23:59:59.000Z",
+                    "startsAt": "2026-12-03T18:00:00.000Z",
+                    "endsAt": "2026-12-03T21:00:00.000Z",
+                    "status": "REGISTRATION_OPEN",
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Oficinas"
+        ],
+        "summary": "Listar oficinas",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkshopStatus"
+            }
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Workshop"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "cm4workshop01",
+                      "title": "Introdução à Programação Web",
+                      "description": "Oficina gratuita para a comunidade aprender os fundamentos da web.",
+                      "topic": "Programação Web",
+                      "instructorName": "Ruan Queiroz",
+                      "location": "Laboratório de Informática",
+                      "capacity": 20,
+                      "registrationDeadline": "2026-12-02T23:59:59.000Z",
+                      "startsAt": "2026-12-03T18:00:00.000Z",
+                      "endsAt": "2026-12-03T21:00:00.000Z",
+                      "status": "REGISTRATION_OPEN",
+                      "createdAt": "2026-12-01T12:00:00.000Z",
+                      "updatedAt": "2026-12-01T12:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{id}": {
+      "get": {
+        "tags": [
+          "Oficinas"
+        ],
+        "summary": "Buscar uma oficina por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID da oficina",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Workshop"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4workshop01",
+                    "title": "Introdução à Programação Web",
+                    "description": "Oficina gratuita para a comunidade aprender os fundamentos da web.",
+                    "topic": "Programação Web",
+                    "instructorName": "Ruan Queiroz",
+                    "location": "Laboratório de Informática",
+                    "capacity": 20,
+                    "registrationDeadline": "2026-12-02T23:59:59.000Z",
+                    "startsAt": "2026-12-03T18:00:00.000Z",
+                    "endsAt": "2026-12-03T21:00:00.000Z",
+                    "status": "REGISTRATION_OPEN",
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Oficinas"
+        ],
+        "summary": "Atualizar uma oficina",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID da oficina",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkshopInput"
+              },
+              "example": {
+                "title": "Programação Web para Iniciantes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Workshop"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4workshop01",
+                    "title": "Introdução à Programação Web",
+                    "description": "Oficina gratuita para a comunidade aprender os fundamentos da web.",
+                    "topic": "Programação Web",
+                    "instructorName": "Ruan Queiroz",
+                    "location": "Laboratório de Informática",
+                    "capacity": 20,
+                    "registrationDeadline": "2026-12-02T23:59:59.000Z",
+                    "startsAt": "2026-12-03T18:00:00.000Z",
+                    "endsAt": "2026-12-03T21:00:00.000Z",
+                    "status": "REGISTRATION_OPEN",
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Oficinas"
+        ],
+        "summary": "Excluir uma oficina",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID da oficina",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Oficina excluída."
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{id}/status": {
+      "patch": {
+        "tags": [
+          "Oficinas"
+        ],
+        "summary": "Alterar o status de uma oficina",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID da oficina",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "$ref": "#/components/schemas/WorkshopStatus"
+                  }
+                }
+              },
+              "example": {
+                "status": "REGISTRATION_OPEN"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Workshop"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4workshop01",
+                    "title": "Introdução à Programação Web",
+                    "description": "Oficina gratuita para a comunidade aprender os fundamentos da web.",
+                    "topic": "Programação Web",
+                    "instructorName": "Ruan Queiroz",
+                    "location": "Laboratório de Informática",
+                    "capacity": 20,
+                    "registrationDeadline": "2026-12-02T23:59:59.000Z",
+                    "startsAt": "2026-12-03T18:00:00.000Z",
+                    "endsAt": "2026-12-03T21:00:00.000Z",
+                    "status": "REGISTRATION_OPEN",
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/participants": {
+      "post": {
+        "tags": [
+          "Participantes"
+        ],
+        "summary": "Cadastrar um participante",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParticipantInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Participant"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4participant01",
+                    "fullName": "Maria da Silva",
+                    "email": "maria@example.com",
+                    "phone": "85999999999",
+                    "age": 22,
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Participantes"
+        ],
+        "summary": "Listar participantes",
+        "responses": {
+          "200": {
+            "description": "Lista retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Participant"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "cm4participant01",
+                      "fullName": "Maria da Silva",
+                      "email": "maria@example.com",
+                      "phone": "85999999999",
+                      "age": 22,
+                      "createdAt": "2026-12-01T12:00:00.000Z",
+                      "updatedAt": "2026-12-01T12:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/participants/{id}": {
+      "get": {
+        "tags": [
+          "Participantes"
+        ],
+        "summary": "Buscar um participante por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do participante",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Participant"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4participant01",
+                    "fullName": "Maria da Silva",
+                    "email": "maria@example.com",
+                    "phone": "85999999999",
+                    "age": 22,
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Participantes"
+        ],
+        "summary": "Atualizar um participante",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do participante",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParticipantInput"
+              },
+              "example": {
+                "phone": "85988888888"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Participant"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4participant01",
+                    "fullName": "Maria da Silva",
+                    "email": "maria@example.com",
+                    "phone": "85999999999",
+                    "age": 22,
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Participantes"
+        ],
+        "summary": "Excluir um participante",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do participante",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Participante excluído."
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshopId}/enrollments": {
+      "post": {
+        "tags": [
+          "Inscrições"
+        ],
+        "summary": "Inscrever um participante em uma oficina",
+        "description": "Confirma a inscrição quando houver vaga ou adiciona o participante à lista de espera quando a capacidade estiver esgotada.",
+        "parameters": [
+          {
+            "name": "workshopId",
+            "in": "path",
+            "required": true,
+            "description": "ID da oficina",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4workshopId01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "participantId"
+                    ],
+                    "properties": {
+                      "participantId": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "participant"
+                    ],
+                    "properties": {
+                      "participant": {
+                        "$ref": "#/components/schemas/ParticipantInput"
+                      }
+                    }
+                  }
+                ]
+              },
+              "example": {
+                "participant": {
+                  "id": "cm4participant01",
+                  "fullName": "Maria da Silva",
+                  "email": "maria@example.com",
+                  "phone": "85999999999",
+                  "age": 22,
+                  "createdAt": "2026-12-01T12:00:00.000Z",
+                  "updatedAt": "2026-12-01T12:00:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Enrollment"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4enrollment01",
+                    "workshopId": "cm4workshop01",
+                    "participantId": "cm4participant01",
+                    "status": "CONFIRMED",
+                    "attendance": "PENDING",
+                    "canceledAt": null,
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Inscrições"
+        ],
+        "summary": "Listar inscrições de uma oficina",
+        "parameters": [
+          {
+            "name": "workshopId",
+            "in": "path",
+            "required": true,
+            "description": "ID da oficina",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4workshopId01"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CONFIRMED",
+                "WAITLISTED",
+                "CANCELED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Enrollment"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "cm4enrollment01",
+                      "workshopId": "cm4workshop01",
+                      "participantId": "cm4participant01",
+                      "status": "CONFIRMED",
+                      "attendance": "PENDING",
+                      "canceledAt": null,
+                      "createdAt": "2026-12-01T12:00:00.000Z",
+                      "updatedAt": "2026-12-01T12:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/enrollments/{id}/cancel": {
+      "patch": {
+        "tags": [
+          "Inscrições"
+        ],
+        "summary": "Cancelar uma inscrição",
+        "description": "Ao cancelar uma inscrição confirmada, promove automaticamente a primeira pessoa da lista de espera.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID da inscrição",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Enrollment"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4enrollment01",
+                    "workshopId": "cm4workshop01",
+                    "participantId": "cm4participant01",
+                    "status": "CANCELED",
+                    "attendance": "PENDING",
+                    "canceledAt": null,
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/enrollments/{id}/attendance": {
+      "patch": {
+        "tags": [
+          "Inscrições"
+        ],
+        "summary": "Registrar presença ou ausência",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID da inscrição",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cm4id01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "attendance"
+                ],
+                "properties": {
+                  "attendance": {
+                    "type": "string",
+                    "enum": [
+                      "PRESENT",
+                      "ABSENT"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "attendance": "PRESENT"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Enrollment"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "cm4enrollment01",
+                    "workshopId": "cm4workshop01",
+                    "participantId": "cm4participant01",
+                    "status": "CONFIRMED",
+                    "attendance": "PRESENT",
+                    "canceledAt": null,
+                    "createdAt": "2026-12-01T12:00:00.000Z",
+                    "updatedAt": "2026-12-01T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 400,
+                    "code": "VALIDATION_ERROR",
+                    "message": "Dados de entrada inválidos."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 404,
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Recurso não encontrado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação viola uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 409,
+                    "code": "CONFLICT",
+                    "message": "A operação viola uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "status": 500,
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "Erro interno do servidor."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WorkshopStatus": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "string"
+          },
+          "enum": {
+            "type": "array",
+            "example": [
+              "PLANNED",
+              "REGISTRATION_OPEN",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELED"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WorkshopInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "required": {
+            "type": "array",
+            "example": [
+              "title",
+              "description",
+              "topic",
+              "instructorName",
+              "location",
+              "capacity",
+              "registrationDeadline",
+              "startsAt",
+              "endsAt"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 3
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 100
+                  }
+                }
+              },
+              "description": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 1000
+                  }
+                }
+              },
+              "topic": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 100
+                  }
+                }
+              },
+              "instructorName": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 100
+                  }
+                }
+              },
+              "location": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 150
+                  }
+                }
+              },
+              "capacity": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "minimum": {
+                    "type": "number",
+                    "example": 1
+                  }
+                }
+              },
+              "registrationDeadline": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "date-time"
+                  }
+                }
+              },
+              "startsAt": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "date-time"
+                  }
+                }
+              },
+              "endsAt": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "date-time"
+                  }
+                }
+              }
+            }
+          },
+          "example": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "example": "Introdução à Programação Web"
+              },
+              "description": {
+                "type": "string",
+                "example": "Oficina gratuita para a comunidade aprender os fundamentos da web."
+              },
+              "topic": {
+                "type": "string",
+                "example": "Programação Web"
+              },
+              "instructorName": {
+                "type": "string",
+                "example": "Ruan Queiroz"
+              },
+              "location": {
+                "type": "string",
+                "example": "Laboratório de Informática"
+              },
+              "capacity": {
+                "type": "number",
+                "example": 20
+              },
+              "registrationDeadline": {
+                "type": "string",
+                "example": "2026-12-02T23:59:59.000Z"
+              },
+              "startsAt": {
+                "type": "string",
+                "example": "2026-12-03T18:00:00.000Z"
+              },
+              "endsAt": {
+                "type": "string",
+                "example": "2026-12-03T21:00:00.000Z"
+              }
+            }
+          }
+        }
+      },
+      "Workshop": {
+        "type": "object",
+        "properties": {
+          "allOf": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "example": "object"
+                },
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        }
+                      }
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/WorkshopStatus"
+                    },
+                    "createdAt": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "example": "date-time"
+                        }
+                      }
+                    },
+                    "updatedAt": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "example": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ParticipantInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "required": {
+            "type": "array",
+            "example": [
+              "fullName",
+              "email"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "fullName": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 3
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 120
+                  }
+                }
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "email"
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 254
+                  }
+                }
+              },
+              "phone": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "minLength": {
+                    "type": "number",
+                    "example": 8
+                  },
+                  "maxLength": {
+                    "type": "number",
+                    "example": 20
+                  }
+                }
+              },
+              "age": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "minimum": {
+                    "type": "number",
+                    "example": 5
+                  },
+                  "maximum": {
+                    "type": "number",
+                    "example": 120
+                  }
+                }
+              }
+            }
+          },
+          "example": {
+            "type": "object",
+            "properties": {
+              "fullName": {
+                "type": "string",
+                "example": "Maria da Silva"
+              },
+              "email": {
+                "type": "string",
+                "example": "maria@example.com"
+              },
+              "phone": {
+                "type": "string",
+                "example": "85999999999"
+              },
+              "age": {
+                "type": "number",
+                "example": 22
+              }
+            }
+          }
+        }
+      },
+      "Participant": {
+        "type": "object",
+        "properties": {
+          "allOf": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "example": "object"
+                },
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        }
+                      }
+                    },
+                    "createdAt": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "example": "date-time"
+                        }
+                      }
+                    },
+                    "updatedAt": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "example": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Enrollment": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  }
+                }
+              },
+              "workshopId": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  }
+                }
+              },
+              "participantId": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "enum": {
+                    "type": "array",
+                    "example": [
+                      "CONFIRMED",
+                      "WAITLISTED",
+                      "CANCELED"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "attendance": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "enum": {
+                    "type": "array",
+                    "example": [
+                      "PENDING",
+                      "PRESENT",
+                      "ABSENT"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "canceledAt": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "date-time"
+                  },
+                  "nullable": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              },
+              "createdAt": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "date-time"
+                  }
+                }
+              },
+              "updatedAt": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "example": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "object"
+                  },
+                  "properties": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "integer"
+                          }
+                        }
+                      },
+                      "code": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "string"
+                          }
+                        }
+                      },
+                      "message": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "string"
+                          }
+                        }
+                      },
+                      "details": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "array"
+                          },
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "example": "object"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
