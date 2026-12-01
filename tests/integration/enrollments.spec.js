@@ -68,4 +68,36 @@ describe('Enrollment HTTP API', () => {
       .send(body);
     expect(response.status).toBe(409);
   });
+
+  it('rejects enrollment after the workshop has started', async () => {
+    await request(app)
+      .patch('/api/v1/workshops/workshop-id/status')
+      .send({ status: WorkshopStatus.IN_PROGRESS });
+
+    const response = await request(app)
+      .post('/api/v1/workshops/workshop-id/enrollments')
+      .send(participant('late@example.com'));
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe('WORKSHOP_NOT_OPEN');
+  });
+
+  it('records attendance only after the workshop begins', async () => {
+    const enrollment = await request(app)
+      .post('/api/v1/workshops/workshop-id/enrollments')
+      .send(participant('attendance@example.com'));
+    const attendanceUrl = `/api/v1/enrollments/${enrollment.body.data.id}/attendance`;
+
+    const tooEarly = await request(app).patch(attendanceUrl).send({ attendance: 'PRESENT' });
+    expect(tooEarly.status).toBe(422);
+    expect(tooEarly.body.error.code).toBe('ATTENDANCE_NOT_ALLOWED');
+
+    await request(app)
+      .patch('/api/v1/workshops/workshop-id/status')
+      .send({ status: WorkshopStatus.IN_PROGRESS });
+
+    const response = await request(app).patch(attendanceUrl).send({ attendance: 'PRESENT' });
+    expect(response.status).toBe(200);
+    expect(response.body.data.attendance).toBe('PRESENT');
+  });
 });
