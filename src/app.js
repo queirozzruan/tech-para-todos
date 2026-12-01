@@ -3,12 +3,15 @@ const cors = require('cors');
 const helmet = require('helmet');
 const path = require('node:path');
 
-const { apiRouter } = require('./interfaces/http/routes');
+const { createContainer } = require('./config/container');
+const { createApiRouter } = require('./interfaces/http/routes');
 const { notFoundHandler } = require('./interfaces/http/middlewares/notFoundHandler');
 const { errorHandler } = require('./interfaces/http/middlewares/errorHandler');
 
-function createApp() {
+function createApp(options = {}) {
   const app = express();
+  const container = options.container || createContainer();
+  const apiRouter = createApiRouter(container);
 
   app.disable('x-powered-by');
   app.use(helmet());

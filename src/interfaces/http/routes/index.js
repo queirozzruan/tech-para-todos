@@ -1,12 +1,19 @@
 const { Router } = require('express');
+const { createWorkshopRouter } = require('./workshopRoutes');
 
-const apiRouter = Router();
+function createApiRouter({ workshopController }) {
+  const apiRouter = Router();
 
-apiRouter.get('/health', (request, response) => {
-  response.status(200).json({
-    status: 'ok',
-    service: 'tech-para-todos-api',
+  apiRouter.get('/health', (request, response) => {
+    response.status(200).json({
+      status: 'ok',
+      service: 'tech-para-todos-api',
+    });
   });
-});
 
-module.exports = { apiRouter };
+  apiRouter.use('/workshops', createWorkshopRouter(workshopController));
+
+  return apiRouter;
+}
+
+module.exports = { createApiRouter };
