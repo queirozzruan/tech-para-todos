@@ -21,6 +21,7 @@ model Workshop {
   status               String
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
+  enrollments          Enrollment[]
 
   @@index([status, startsAt])
   @@map("workshops")
@@ -34,7 +35,25 @@ model Participant {
   age       Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  enrollments Enrollment[]
 
   @@map("participants")
+}
+
+model Enrollment {
+  id            String      @id
+  workshopId    String
+  participantId String
+  status        String
+  attendance    String      @default("PENDING")
+  canceledAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  workshop      Workshop    @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+
+  @@index([workshopId, status, createdAt])
+  @@index([participantId, status])
+  @@map("enrollments")
 }
 

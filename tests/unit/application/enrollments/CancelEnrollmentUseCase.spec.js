@@ -1,5 +1,9 @@
-const { CancelEnrollmentUseCase } = require('../../../../src/application/useCases/enrollments/CancelEnrollmentUseCase');
-const { InMemoryEventPublisher } = require('../../../../src/infrastructure/events/InMemoryEventPublisher');
+const {
+  CancelEnrollmentUseCase,
+} = require('../../../../src/application/useCases/enrollments/CancelEnrollmentUseCase');
+const {
+  InMemoryEventPublisher,
+} = require('../../../../src/infrastructure/events/InMemoryEventPublisher');
 const {
   PromoteWaitlistedParticipantObserver,
 } = require('../../../../src/application/observers/PromoteWaitlistedParticipantObserver');

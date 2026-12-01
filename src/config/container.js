@@ -36,10 +36,38 @@ const {
   PrismaParticipantRepository,
 } = require('../infrastructure/repositories/PrismaParticipantRepository');
 const { ParticipantController } = require('../interfaces/http/controllers/ParticipantController');
+const {
+  PrismaEnrollmentRepository,
+} = require('../infrastructure/repositories/PrismaEnrollmentRepository');
+const { InMemoryEventPublisher } = require('../infrastructure/events/InMemoryEventPublisher');
+const {
+  PromoteWaitlistedParticipantObserver,
+} = require('../application/observers/PromoteWaitlistedParticipantObserver');
+const {
+  EnrollParticipantUseCase,
+} = require('../application/useCases/enrollments/EnrollParticipantUseCase');
+const {
+  CancelEnrollmentUseCase,
+} = require('../application/useCases/enrollments/CancelEnrollmentUseCase');
+const {
+  ListWorkshopEnrollmentsUseCase,
+} = require('../application/useCases/enrollments/ListWorkshopEnrollmentsUseCase');
+const {
+  RecordAttendanceUseCase,
+} = require('../application/useCases/enrollments/RecordAttendanceUseCase');
+const { EnrollmentController } = require('../interfaces/http/controllers/EnrollmentController');
 
-function createContainer({ workshopRepository, participantRepository } = {}) {
+function createContainer({
+  workshopRepository,
+  participantRepository,
+  enrollmentRepository,
+  eventPublisher,
+  clock,
+} = {}) {
   const repository = workshopRepository || new PrismaWorkshopRepository(prismaClient);
   const participants = participantRepository || new PrismaParticipantRepository(prismaClient);
+  const enrollments = enrollmentRepository || new PrismaEnrollmentRepository(prismaClient);
+  const events = eventPublisher || new InMemoryEventPublisher();
 
   const workshopController = new WorkshopController({
     createWorkshop: new CreateWorkshopUseCase(repository),
@@ -58,7 +86,21 @@ function createContainer({ workshopRepository, participantRepository } = {}) {
     deleteParticipant: new DeleteParticipantUseCase(participants),
   });
 
-  return { workshopController, participantController };
+  const promotionObserver = new PromoteWaitlistedParticipantObserver(enrollments);
+  events.subscribe('ConfirmedEnrollmentCanceled', promotionObserver.handle.bind(promotionObserver));
+  const enrollmentController = new EnrollmentController({
+    enrollParticipant: new EnrollParticipantUseCase({
+      workshopRepository: repository,
+      participantRepository: participants,
+      enrollmentRepository: enrollments,
+      clock,
+    }),
+    cancelEnrollment: new CancelEnrollmentUseCase(enrollments, events),
+    listWorkshopEnrollments: new ListWorkshopEnrollmentsUseCase(repository, enrollments),
+    recordAttendance: new RecordAttendanceUseCase(repository, enrollments),
+  });
+
+  return { workshopController, participantController, enrollmentController };
 }
 
 module.exports = { createContainer };
