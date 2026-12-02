@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
+    "postinstall": "prisma generate",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "jest --runInBand",
@@ -14,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "swagger:generate": "node scripts/generate-swagger.js",
+    "setup": "prisma generate && prisma migrate deploy && npm run swagger:generate",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
   },

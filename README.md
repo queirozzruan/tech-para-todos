@@ -110,10 +110,9 @@ Os controllers recebem as requisições HTTP, encaminham os dados validados aos 
 ```bash
 git clone https://github.com/queirozzruan/tech-para-todos.git
 cd tech-para-todos
-npm install
 cp .env.example .env
-npx prisma migrate dev
-npm run swagger:generate
+npm install
+npm run setup
 npm run dev
 ```
 
@@ -122,6 +121,8 @@ No PowerShell, substitua o comando de cópia por:
 ```powershell
 Copy-Item .env.example .env
 ```
+
+O script `setup` gera o Prisma Client, aplica todas as migrations no SQLite e atualiza o contrato Swagger. Ele deve ser executado uma vez após a instalação.
 
 Aplicação pública: <http://localhost:3000>
 
