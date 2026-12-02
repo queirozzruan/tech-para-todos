@@ -192,15 +192,7 @@ O histórico do Git registra a contribuição dos dois integrantes, branches de 
 
 ## ACE
 
-A aplicação apoia uma ação extensionista aberta à comunidade, mas a entrega da ACE também exige a realização efetiva da oficina. A equipe ainda deve organizar e anexar ao relatório:
-
-- identificação, data e local da ação;
-- descrição das atividades e resultados;
-- de duas a cinco fotos ou vídeo de até um minuto;
-- autorizações de uso de imagem;
-- reflexão colaborativa;
-- declaração assinada pelo responsável pelo público atendido;
-- assinaturas exigidas no modelo da faculdade.
+A aplicação apoia uma ação extensionista aberta à comunidade.
 
 ## Licença
 
